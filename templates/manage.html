@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Data Manager</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --panel: #ffffff;
+            --line: #d9e2ec;
+            --ink: #16212e;
+            --muted: #617081;
+            --brand: #0f4c81;
+            --danger: #c0392b;
+            --danger-dark: #992d22;
+            --shadow: 0 18px 45px rgba(14, 34, 56, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            color: var(--ink);
+            background: linear-gradient(180deg, #f8fbfe 0%, var(--bg) 100%);
+        }
+
+        .shell {
+            width: min(1200px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 24px 0 40px;
+        }
+
+        .topbar,
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .topbar {
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        h1, h2 {
+            margin: 0 0 8px;
+        }
+
+        p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .actions {
+            margin-top: 18px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        a.button {
+            display: inline-block;
+            text-decoration: none;
+            background: var(--brand);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .grid {
+            display: grid;
+            gap: 24px;
+        }
+
+        .panel {
+            padding: 24px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        code {
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.85rem;
+        }
+
+        .danger-btn {
+            border: 0;
+            background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .status-banner {
+            margin-bottom: 24px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid #b8dfc8;
+            background: #edf9f1;
+            color: #17643d;
+            font-weight: 600;
+        }
+
+        @media (max-width: 700px) {
+            .shell {
+                width: min(100% - 20px, 1200px);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <section class="topbar">
+        <h1>Secure Data Manager</h1>
+        <p>This page displays database records in structured tables. Delete actions remove records permanently from SQLite.</p>
+        <div class="actions">
+            <a class="button" href="/">Back to App</a>
+        </div>
+    </section>
+
+    {% if status %}
+        <div class="status-banner">{{ status }}</div>
+    {% endif %}
+
+    <div class="grid">
+        <section class="panel">
+            <h2>Users</h2>
+            <p>Deleting a user also removes all encrypted messages and stored sensitive data associated with that account.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Password Hash</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% if users %}
+                        {% for user in users %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.username }}</td>
+                                <td><code>{{ user.password }}</code></td>
+                                <td>
+                                    <form method="post" action="/delete/user/{{ user.id }}" onsubmit="return confirm('Do you want to permanently delete this user, all related messages, and all encrypted sensitive data?');">
+                                        <button class="danger-btn" type="submit">Delete User</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="muted">No users found.</td>
+                        </tr>
+                    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Messages</h2>
+            <p>The encrypted payload is displayed in the <code>encrypted_data</code> column. These records are also removed when the related user is deleted.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Encrypted Data</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% if messages %}
+                        {% for message in messages %}
+                            <tr>
+                                <td>{{ message.id }}</td>
+                                <td>{{ message.username }}</td>
+                                <td><code>{{ message.encrypted_data }}</code></td>
+                                <td>
+                                    <form method="post" action="/delete/message/{{ message.id }}" onsubmit="return confirm('Do you want to permanently delete this message?');">
+                                        <button class="danger-btn" type="submit">Delete Message</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="muted">No messages found.</td>
+                        </tr>
+                    {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

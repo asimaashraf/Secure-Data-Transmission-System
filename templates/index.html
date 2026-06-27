@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Data Transmission System</title>
+    <style>
+        :root {
+            --bg: #eef3f8;
+            --ink: #122033;
+            --muted: #5c6b7d;
+            --line: #d8e2ee;
+            --panel: #ffffff;
+            --panel-soft: #f8fbfe;
+            --brand: #0f4c81;
+            --brand-strong: #0a3558;
+            --success: #117a55;
+            --danger: #bf3f43;
+            --shadow: 0 18px 50px rgba(15, 40, 70, 0.08);
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 14px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top right, rgba(15, 76, 129, 0.08), transparent 24%),
+                linear-gradient(180deg, #f7fafd 0%, var(--bg) 100%);
+        }
+
+        .shell {
+            width: min(1280px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 24px 0 40px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 24px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: var(--shadow);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 52px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--brand) 0%, #1b669f 100%);
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 700;
+            box-shadow: 0 14px 28px rgba(15, 76, 129, 0.2);
+        }
+
+        .brand-text h1 { margin: 0; font-size: 1.4rem; }
+        .brand-text p { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+        .topbar-status { display: flex; gap: 12px; flex-wrap: wrap; }
+
+        .pill {
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: #f2f7fb;
+            border: 1px solid var(--line);
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.45fr 0.9fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .hero-main,
+        .hero-side,
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+        }
+
+        .hero-main {
+            padding: 34px;
+            background: linear-gradient(135deg, rgba(15, 76, 129, 0.96) 0%, rgba(11, 52, 86, 0.98) 100%);
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-main::after {
+            content: "";
+            position: absolute;
+            right: -60px;
+            top: -40px;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 70%);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            font-size: 0.82rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .hero-main h2 {
+            margin: 18px 0 12px;
+            font-size: clamp(2rem, 4vw, 3.35rem);
+            line-height: 1.02;
+            max-width: 12ch;
+        }
+
+        .hero-main p {
+            max-width: 62ch;
+            margin: 0;
+            color: rgba(255, 255, 255, 0.84);
+            line-height: 1.7;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 28px;
+        }
+
+        .feature {
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .feature strong { display: block; font-size: 1.05rem; margin-bottom: 6px; }
+        .feature span { color: rgba(255, 255, 255, 0.78); font-size: 0.92rem; }
+
+        .hero-side {
+            padding: 24px;
+            display: grid;
+            gap: 14px;
+            align-content: start;
+        }
+
+        .info-block {
+            padding: 18px;
+            border-radius: var(--radius-lg);
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+        }
+
+        .info-block small {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            font-size: 0.76rem;
+        }
+
+        .info-block div,
+        .info-block strong {
+            font-size: 1.02rem;
+            word-break: break-word;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--line);
+            background: #eef5fb;
+            color: var(--brand-strong);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .stat-box {
+            padding: 18px;
+            border-radius: var(--radius-lg);
+            background: var(--panel);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-box small {
+            display: block;
+            color: var(--muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            font-size: 0.76rem;
+        }
+
+        .stat-box strong { font-size: 1.2rem; }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .card { padding: 24px; }
+        .card h3 { margin: 0 0 8px; font-size: 1.35rem; }
+        .card p { margin: 0 0 20px; color: var(--muted); line-height: 1.6; }
+
+        .label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: var(--brand-strong);
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: rgba(15, 76, 129, 0.45);
+            box-shadow: 0 0 0 4px rgba(15, 76, 129, 0.08);
+        }
+
+        button {
+            width: 100%;
+            border: 0;
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--brand) 0%, #1767a6 100%);
+            color: #fff;
+            box-shadow: 0 12px 24px rgba(15, 76, 129, 0.18);
+        }
+
+        .forgot-bar {
+            margin-top: 6px;
+            background: linear-gradient(135deg, #c73e43 0%, #a82f33 100%);
+            color: #fff;
+            box-shadow: 0 10px 20px rgba(191, 63, 67, 0.24);
+        }
+
+        .forgot-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(10, 16, 27, 0.55);
+            z-index: 999;
+        }
+
+        .forgot-modal.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: min(520px, 100%);
+            padding: 24px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .modal-head h3 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .modal-head p {
+            margin: 6px 0 0;
+            color: var(--muted);
+        }
+
+        .modal-close {
+            width: auto;
+            min-width: 42px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: #eef5fb;
+            color: var(--brand-strong);
+            border: 1px solid var(--line);
+        }
+
+        .entry {
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--panel-soft);
+        }
+
+        .entry strong { display: block; margin-bottom: 6px; color: var(--brand-strong); }
+        .entry span { color: #36485d; }
+        .success { color: var(--success); }
+        .danger { color: var(--danger); }
+
+        @media (max-width: 1080px) {
+            .hero,
+            .content-grid,
+            .stats-row,
+            .feature-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 720px) {
+            .shell { width: min(100% - 20px, 1280px); padding-top: 12px; }
+            .topbar { padding: 16px; align-items: flex-start; flex-direction: column; }
+            .hero-main,
+            .hero-side,
+            .card { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">SP</div>
+            <div class="brand-text">
+                <h1>SecurePay Portal</h1>
+                <p>Register users and sign in to open your secure encrypt/decrypt workspace.</p>
+            </div>
+        </div>
+        <div class="topbar-status">
+            <div class="pill">AES-GCM Browser Encryption</div>
+            <div class="pill">Diffie-Hellman Session Key</div>
+            <div class="pill">SQLite Message Storage</div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-main">
+            <div class="eyebrow">Secure Transaction Workspace</div>
+            <h2>Secure Data Transmission System </h2>
+            <p>
+                Create your account and sign in. After successful login, your personal encrypt/decrypt page will open.
+            </p>
+
+            <div class="feature-grid">
+                <div class="feature">
+                    <strong>1. Register</strong>
+                    <span>Create user credentials in local SQLite storage.</span>
+                </div>
+                <div class="feature">
+                    <strong>2. Login</strong>
+                    <span>Authenticate to access your secure account workspace.</span>
+                </div>
+                <div class="feature">
+                    <strong>3. Open Portal</strong>
+                    <span>Use encrypt/decrypt features on your user portal page.</span>
+                </div>
+            </div>
+        </div>
+
+        <aside class="hero-side">
+            <div class="info-block">
+                <small>Login State</small>
+                <div id="loginState">Offline</div>
+            </div>
+            <div class="info-block">
+                <small>Portal Status</small>
+                <div>Waiting for authentication</div>
+            </div>
+            <div class="info-block">
+                <small>Last Server Response</small>
+                <div id="serverResponse">Waiting for an action</div>
+            </div>
+            <a href="/manage" class="nav-link">Manage Data</a>
+        </aside>
+    </section>
+
+    <section class="stats-row">
+        <div class="stat-box">
+            <small>Authentication</small>
+            <strong id="authState">Offline</strong>
+        </div>
+        <div class="stat-box">
+            <small>Account Mode</small>
+            <strong>Login Required</strong>
+        </div>
+        <div class="stat-box">
+            <small>Browser Crypto</small>
+            <strong id="cryptoState">Ready</strong>
+        </div>
+    </section>
+
+    <section class="content-grid">
+        <article class="card">
+            <h3>Create Account</h3>
+            <p>Register a new user in the local SQLite database.</p>
+            <label class="label" for="regUser">Username</label>
+            <input id="regUser" type="text" placeholder="Enter username">
+            <label class="label" for="regPass">Password</label>
+            <input id="regPass" type="password" placeholder="Enter password">
+            <button id="registerBtn" type="button" class="btn-primary">Register User</button>
+        </article>
+
+        <article class="card">
+            <h3>Login</h3>
+            <p>After successful login, you will be redirected to your encrypt/decrypt portal.</p>
+            <label class="label" for="loginUser">Username</label>
+            <input id="loginUser" type="text" placeholder="Registered username">
+            <label class="label" for="loginPass">Password</label>
+            <input id="loginPass" type="password" placeholder="Account password">
+            <button id="loginBtn" type="button" class="btn-primary">Login</button>
+            <button id="openForgotBtn" type="button" class="forgot-bar">Forgot Password</button>
+            <div id="logEntry" class="entry">
+                <strong>Activity</strong>
+                <span>Ready</span>
+            </div>
+        </article>
+    </section>
+</div>
+
+<div id="forgotModal" class="forgot-modal" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle">
+    <div class="modal-card">
+        <div class="modal-head">
+            <div>
+                <h3 id="forgotModalTitle">Forgot Password</h3>
+                <p>Reset password for an existing account.</p>
+            </div>
+            <button id="closeForgotBtn" type="button" class="modal-close">X</button>
+        </div>
+        <label class="label" for="resetUser">Username</label>
+        <input id="resetUser" type="text" placeholder="Existing username">
+        <label class="label" for="resetPass">New Password</label>
+        <input id="resetPass" type="password" placeholder="Enter a new password">
+        <button id="resetBtn" type="button" class="btn-primary">Reset Password</button>
+    </div>
+</div>
+
+<script>
+    const refs = {
+        serverResponse: document.getElementById("serverResponse"),
+        loginState: document.getElementById("loginState"),
+        authState: document.getElementById("authState"),
+        cryptoState: document.getElementById("cryptoState"),
+        regUser: document.getElementById("regUser"),
+        regPass: document.getElementById("regPass"),
+        loginUser: document.getElementById("loginUser"),
+        loginPass: document.getElementById("loginPass"),
+        openForgotBtn: document.getElementById("openForgotBtn"),
+        forgotModal: document.getElementById("forgotModal"),
+        closeForgotBtn: document.getElementById("closeForgotBtn"),
+        resetUser: document.getElementById("resetUser"),
+        resetPass: document.getElementById("resetPass"),
+        resetBtn: document.getElementById("resetBtn"),
+        registerBtn: document.getElementById("registerBtn"),
+        loginBtn: document.getElementById("loginBtn"),
+        logEntry: document.getElementById("logEntry")
+    };
+
+    function setResponse(message, tone = "") {
+        refs.serverResponse.textContent = message;
+        refs.serverResponse.className = tone;
+    }
+
+    function setActivity(title, message, tone = "") {
+        refs.logEntry.innerHTML = "";
+
+        const heading = document.createElement("strong");
+        heading.className = tone;
+        heading.textContent = title;
+
+        const body = document.createElement("span");
+        body.textContent = message;
+
+        refs.logEntry.appendChild(heading);
+        refs.logEntry.appendChild(body);
+    }
+
+    async function postJson(url, payload) {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload)
+        });
+
+        const text = await response.text();
+        return {response, text};
+    }
+
+    function setStates(loggedIn = false) {
+        refs.loginState.textContent = loggedIn ? "Logged in" : "Offline";
+        refs.authState.textContent = loggedIn ? "Online" : "Offline";
+        refs.cryptoState.textContent = window.crypto?.subtle ? "Ready" : "Unsupported";
+    }
+
+    async function handleRegister() {
+        const username = refs.regUser.value.trim();
+        const password = refs.regPass.value;
+
+        if (!username || !password) {
+            setResponse("Username and password are required for registration.", "danger");
+            setActivity("Registration blocked", "Both registration fields are required.", "danger");
+            return;
+        }
+
+        const {response, text} = await postJson("/register", {username, password});
+        const tone = response.ok ? "success" : "danger";
+        setResponse(text, tone);
+        setActivity("Register", text, tone);
+
+        refs.regPass.value = "";
+        if (response.ok) {
+            refs.regUser.value = "";
+        }
+    }
+
+    async function handleLogin() {
+        const username = refs.loginUser.value.trim();
+        const password = refs.loginPass.value;
+
+        if (!username || !password) {
+            setResponse("Username and password are required for login.", "danger");
+            setActivity("Login blocked", "Both login fields are required.", "danger");
+            return;
+        }
+
+        const {response, text} = await postJson("/login", {username, password});
+
+        if (!response.ok) {
+            setStates(false);
+            refs.loginPass.value = "";
+            setResponse(text, "danger");
+            setActivity("Login failed", text, "danger");
+            return;
+        }
+
+        setStates(true);
+        sessionStorage.setItem("securepay_username", username);
+        setResponse("Login successful. Redirecting to your secure portal...", "success");
+        setActivity("Login success", `${username} authenticated successfully.`, "success");
+        window.location.href = "/portal";
+    }
+
+    async function handleResetPassword() {
+        const username = refs.resetUser.value.trim();
+        const newPassword = refs.resetPass.value;
+
+        if (!username || !newPassword) {
+            setResponse("Username and new password are required for password reset.", "danger");
+            setActivity("Password reset blocked", "Both reset fields are required.", "danger");
+            return;
+        }
+
+        const {response, text} = await postJson("/reset-password", {
+            username,
+            new_password: newPassword
+        });
+
+        const tone = response.ok ? "success" : "danger";
+        setResponse(text, tone);
+        setActivity("Password reset", text, tone);
+        refs.resetPass.value = "";
+
+        if (response.ok) {
+            refs.resetUser.value = "";
+            refs.forgotModal.classList.remove("open");
+        }
+    }
+
+    refs.registerBtn.addEventListener("click", () => {
+        handleRegister().catch((error) => {
+            setResponse(error.message, "danger");
+            setActivity("Registration error", error.message, "danger");
+        });
+    });
+
+    refs.loginBtn.addEventListener("click", () => {
+        handleLogin().catch((error) => {
+            setResponse(error.message, "danger");
+            setActivity("Login error", error.message, "danger");
+        });
+    });
+
+    refs.resetBtn.addEventListener("click", () => {
+        handleResetPassword().catch((error) => {
+            setResponse(error.message, "danger");
+            setActivity("Password reset error", error.message, "danger");
+        });
+    });
+
+    refs.openForgotBtn.addEventListener("click", () => {
+        refs.forgotModal.classList.add("open");
+    });
+
+    refs.closeForgotBtn.addEventListener("click", () => {
+        refs.forgotModal.classList.remove("open");
+    });
+
+    refs.forgotModal.addEventListener("click", (event) => {
+        if (event.target === refs.forgotModal) {
+            refs.forgotModal.classList.remove("open");
+        }
+    });
+
+    setStates(false);
+</script>
+</body>
+</html>

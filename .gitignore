@@ -1,0 +1,18 @@
+# Virtual Environment
+.venv/
+
+# PyCharm
+.idea/
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# VS Code
+.vscode/
+
+# Database
+secure_data.db
+
+# Environment Variables
+.env
